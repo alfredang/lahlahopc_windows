@@ -59,10 +59,10 @@ add to.
 </p>
 
 **[Download for Windows](https://github.com/alfredang/lahlahopc/releases/latest/download/LahLah-OPC-Setup.exe)**
-· Windows 10 or 11, 64-bit · version 4.35.0
+· Windows 10 or 11, 64-bit · version 4.35.1
 
 **[Download for Mac](https://github.com/alfredang/lahlahopc/releases/latest/download/LahLah-OPC.dmg)**
-· macOS 13 or newer, Apple silicon and Intel · version 4.35.0
+· macOS 13 or newer, Apple silicon and Intel · version 4.35.1
 
 From version 4.21.0 the app updates itself: it downloads a newer version in the background, says "New version … is available" and shows **Restart to update**
 (at the foot of the side bar and in Company Setting ▸ About). An older version is updated once by hand: download it again with the buttons above; your data is kept.

@@ -5317,7 +5317,8 @@ Worked out from the file each time, never stored.
 - A box with something under it has a button: `Show N` when closed, `Hide` when open. N counts the boxes directly under it.
 - A chart opens on the top: the CEO and who reports to them directly. **Expand All** opens every box. **Collapse All**
   closes every box, so only the top shows.
-- What is open is kept on the device, not in the team file.
+- What is open is kept on the device, not in the team file: the boxes that were opened and the top boxes that were closed. A top box
+  that is in neither opens, so the chart of another company starts on its top, whatever was pressed on this one.
 
 ### Test vectors
 - CEO Ana; director Dev reports to Ana; Fay (`Finance`), Tom (`Training`) and Deb (`Finance`, also in `training`,
@@ -5327,6 +5328,8 @@ Worked out from the file each time, never stored.
 - With Fay, Deb and Tom all in Finance only, Dev has no box.
 - A member without `alsoIn` is written without it.
 - A fresh chart has only Ana open. After Collapse All nothing is open; after Expand All: Ana, Dev and the three boxes.
+- After Expand All, and after Collapse All, on Ana's chart, the chart of another company (Zed with Kit under Zed; Kit leads Lou) shows Zed and Kit.
+  Collapse All there leaves Ana's chart as it was.
 - Dropping Tom on Finance makes Tom's department `Finance`; Deb dropped on Support has department `Support` and also in `training`.
 
 ## 81. Tokens and API cost in AI Providers

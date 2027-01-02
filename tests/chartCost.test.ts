@@ -1,6 +1,6 @@
 // Spec sections 80 and 81: the departments of the org chart, and tokens and API cost.
 import { describe, expect, it } from "vitest";
-import { chartOf, collapseAll, expandAll, onDepartment, parentIds, visibleBoxes } from "../shared/workforce/chart";
+import { chartOf, collapseAll, expandAll, onDepartment, parentIds, toggleBox, visibleBoxes } from "../shared/workforce/chart";
 import { newMember, tidyMember } from "../shared/workforce/team";
 import type { Member, Run } from "../shared/workforce/types";
 import { PRICES, addUsage, costOf, costRows, emptyBook, priceText, type Counted } from "../shared/workforce/usage";
@@ -29,9 +29,22 @@ describe("org chart", () => {
   it("opens on the top, and opens or closes all", () => {
     const chart = chartOf(team());
     expect(visibleBoxes(chart, "").map((b) => b.id)).toEqual(["ana", "dev"]);
-    expect(visibleBoxes(chart, collapseAll()).map((b) => b.id)).toEqual(["ana"]);
+    expect(visibleBoxes(chart, collapseAll("", chart)).map((b) => b.id)).toEqual(["ana"]);
     expect(parentIds(chart)).toHaveLength(5);
-    expect(visibleBoxes(chart, expandAll(chart))).toHaveLength(2 + 3 + 5 + 1);
+    expect(visibleBoxes(chart, expandAll("", chart))).toHaveLength(2 + 3 + 5 + 1);
+  });
+  it("another company's chart starts on its top, whatever was pressed on this one", () => {
+    const chart = chartOf(team());
+    const other = chartOf([person("zed", "", null), person("kit", "", "zed"), person("lou", "", "kit")]);
+    const shown = (folds: string, of: typeof chart) => visibleBoxes(of, folds).map((b) => b.id);
+    expect(shown(expandAll("", chart), other)).toEqual(["zed", "kit"]);
+    let folds = collapseAll("", chart);
+    expect(shown(folds, other)).toEqual(["zed", "kit"]);
+    expect(shown(folds, chart)).toEqual(["ana"]);
+    folds = collapseAll(toggleBox(folds, chart[0], chart), other);
+    expect(shown(folds, other)).toEqual(["zed"]);
+    expect(shown(folds, chart)).toEqual(["ana", "dev"]);
+    expect(shown(toggleBox(folds, chart[0], chart), chart)).toEqual(["ana"]);
   });
   it("leaves alsoIn out when empty", () => {
     expect("alsoIn" in tidyMember(person("x", "Finance", null, []))).toBe(false);

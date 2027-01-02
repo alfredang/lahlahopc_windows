@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.35.1] — 2027-01-03
+
+### Fixed
+- The org chart of another company or a sample company opens on the CEO and the direct reports again. After Expand All or
+  Collapse All in one company, the chart of the next one showed the CEO alone (spec 80).
+
 ## [4.35.0] — 2027-01-03
 
 See how a team works at a glance, and find an agent at once.

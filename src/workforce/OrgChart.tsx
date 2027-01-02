@@ -43,7 +43,7 @@ export function OrgChart({ state }: { state: WorkforceState }) {
   const create = (kind: Member["kind"], managerId: string | null) => shell.editMember(newMember(kind, { managerId, model: newAgentModel(state.device.defaultModel), runner: state.device.defaultRunner }), true);
 
   /** What is put under a box is not left hidden in a closed one. */
-  const reveal = (id: string) => setFolds(openBox(folds, id, chart));
+  const reveal = (id: string) => setFolds(openBox(folds, id));
   /** `target` is the box dropped on, or null for the strip at the top. */
   const dropped = (what: Drag, target: Member | null) => {
     const managerId = target?.id ?? null;
@@ -173,8 +173,8 @@ export function OrgChart({ state }: { state: WorkforceState }) {
       </div>
       <div className="top-row">
         <div className={`top-drop${over === TOP ? " over" : ""}`} {...target(null)}>Drop here to put a person at the top of the chart. An agent dropped here reports to the CEO.</div>
-        <button type="button" className="btn" data-expand-all onClick={() => setFolds(expandAll(chart))}>Expand All</button>
-        <button type="button" className="btn" data-collapse-all onClick={() => setFolds(collapseAll())}>Collapse All</button>
+        <button type="button" className="btn" data-expand-all onClick={() => setFolds(expandAll(folds, chart))}>Expand All</button>
+        <button type="button" className="btn" data-collapse-all onClick={() => setFolds(collapseAll(folds, chart))}>Collapse All</button>
       </div>
       {error && <p className="run-error" role="alert">{error}</p>}
       <div className="tree" aria-label="Org chart"><ul>{chart.map((b) => node(b, true))}</ul></div>

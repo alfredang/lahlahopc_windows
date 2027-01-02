@@ -50,21 +50,32 @@ export function chartOf(members: Member[]): ChartBox[] {
 
 export const countText = (box: ChartBox) => (box.children.length === 1 ? "1 person" : `${box.children.length} people`);
 
-/** What is open, as one piece of text kept on the device. Empty: as a chart starts, the top open. */
-const openSet = (folds: string) => (folds ? new Set(folds.split("\n").slice(1)) : null);
+/**
+ * What is open, as one piece of text kept on the device: the ids of the open boxes, and of the closed top boxes with a
+ * dash before them. A top box that is in neither is open, so the chart of another company starts on its top.
+ */
+const keptIds = (folds: string) => new Set(folds.split("\n").slice(1));
 const write = (ids: Iterable<string>) => ["open", ...[...ids].sort()].join("\n");
-const topOpen = (chart: ChartBox[]) => chart.filter((b) => b.children.length).map((b) => b.id);
-
-export const isOpen = (folds: string, box: ChartBox, top: boolean) => box.children.length > 0 && (openSet(folds)?.has(box.id) ?? top);
-export function toggleBox(folds: string, box: ChartBox, chart: ChartBox[]): string {
-  const ids = openSet(folds) ?? new Set(topOpen(chart));
-  if (!ids.delete(box.id)) ids.add(box.id);
+const change = (folds: string, out: string[], into: string[]) => {
+  const ids = keptIds(folds);
+  for (const id of out) ids.delete(id);
+  for (const id of into) ids.add(id);
   return write(ids);
+};
+const closed = (id: string) => `-${id}`;
+
+export function isOpen(folds: string, box: ChartBox, top: boolean): boolean {
+  const ids = keptIds(folds);
+  return box.children.length > 0 && (ids.has(box.id) || (top && !ids.has(closed(box.id))));
 }
-export const openBox = (folds: string, id: string, chart: ChartBox[]) => write(new Set([...(openSet(folds) ?? topOpen(chart)), id]));
+export function toggleBox(folds: string, box: ChartBox, chart: ChartBox[]): string {
+  const top = chart.some((b) => b.id === box.id);
+  return isOpen(folds, box, top) ? change(folds, [box.id], top ? [closed(box.id)] : []) : openBox(folds, box.id);
+}
+export const openBox = (folds: string, id: string) => change(folds, [closed(id)], [id]);
 export const parentIds = (chart: ChartBox[]): string[] => chart.flatMap((b) => [...(b.children.length ? [b.id] : []), ...parentIds(b.children)]);
-export const expandAll = (chart: ChartBox[]) => write(parentIds(chart));
-export const collapseAll = () => write([]);
+export const expandAll = (folds: string, chart: ChartBox[]) => change(folds, chart.map((b) => closed(b.id)), parentIds(chart));
+export const collapseAll = (folds: string, chart: ChartBox[]) => change(folds, parentIds(chart), chart.map((b) => closed(b.id)));
 export const visibleBoxes = (chart: ChartBox[], folds: string, top = true): ChartBox[] =>
   chart.flatMap((b) => [b, ...(isOpen(folds, b, top) ? visibleBoxes(b.children, folds, false) : [])]);
 
